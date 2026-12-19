@@ -74,6 +74,11 @@
       "charging_mode": {
         "name": "Charging Mode"
       }
+    },
+    "number": {
+      "peak_power": {
+        "name": "Peak power"
+      }
     }
   }
 }

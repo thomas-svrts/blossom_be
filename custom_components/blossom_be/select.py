@@ -63,10 +63,12 @@ class BlossomModeSelect(CoordinatorEntity, SelectEntity):
                     
             _LOGGER.warning("Info: before update: option = %s and cap_value = %s", option, cap_value)
             # Call the API to update the mode
-            await self.coordinator.update_mode(option, cap_value)
-            # self._attr_current_option = option
+            if not await self.coordinator.update_mode(option, cap_value):
+                _LOGGER.error("Failed to switch charging mode to %s.", option)
+                return
             self.coordinator.data["set_points"]["user_setting_mode"] = option
-            self.async_write_ha_state()  # Notify Home Assistant of the change
+            self.coordinator.async_update_listeners()
+            await self.coordinator.async_request_refresh()
             
     async def async_added_to_hass(self):
         """Handle entity which will be added."""

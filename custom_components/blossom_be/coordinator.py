@@ -189,7 +189,7 @@ class BlossomDataUpdateCoordinator(DataUpdateCoordinator):
                 _LOGGER.error("Error fetching data from Blossom: %s", err)
                 return None
 
-    async def update_mode(self, mode: str, cap_value: int = None):
+    async def update_mode(self, mode: str, cap_value: int = None) -> bool:
         """Update the mode of the Blossom charging station."""
         headers = {
             "Authorization": f"Bearer {self.access_token}",
@@ -202,6 +202,9 @@ class BlossomDataUpdateCoordinator(DataUpdateCoordinator):
             params["installationId"] = self.installation_id        
             
         json_data = {"mode": mode}
+        previous_mode = (self.set_points_data or {}).get("user_setting_mode")
+        if previous_mode:
+            json_data["previousMode"] = previous_mode
         if cap_value:
             json_data["cap"] = cap_value
         
@@ -209,8 +212,15 @@ class BlossomDataUpdateCoordinator(DataUpdateCoordinator):
             try:
                 async with session.post(UPDATE_MODE_URL, json=json_data, headers=headers, params=params) as response:
                     if response.status in (200, 201):
-                        _LOGGER.info("Successfully updated mode to %s.", mode)
-                    else:
-                        _LOGGER.error("Error updating mode: %s", response.status)
+                        _LOGGER.info("Successfully updated mode to %s (cap=%s).", mode, cap_value)
+                        return True
+                    _LOGGER.error(
+                        "Error updating mode: HTTP %s: %s", response.status, await response.text()
+                    )
+                    return False
             except Exception as err:
                 _LOGGER.error("Error sending mode update to Blossom: %s", err)
+                return False
+
+    async def set_cap(self, cap_w: int) -> bool:
+        return await self.update_mode("cap", cap_w)

@@ -24,5 +24,12 @@
         }
       }
     }
+  },
+  "entity": {
+    "number": {
+      "peak_power": {
+        "name": "Peak power"
+      }
+    }
   }
 }

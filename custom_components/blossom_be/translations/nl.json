@@ -74,6 +74,11 @@
       "charging_mode": {
         "name": "Laadmodus"
       }
+    },
+    "number": {
+      "peak_power": {
+        "name": "Piekvermogen"
+      }
     }
   }
 }

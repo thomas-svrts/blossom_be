@@ -8,7 +8,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.helpers.storage import Store
 
 _LOGGER = logging.getLogger(__name__)
-PLATFORMS = ["sensor", "select"]
+PLATFORMS = ["sensor", "select", "number"]
 
 async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry):
     _LOGGER.debug("Setup entry component.")
